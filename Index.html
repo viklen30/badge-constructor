@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Конструктор бейджика 70×40 мм</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#1a1d23;color:#e0e0e0;display:flex;height:100vh;overflow:hidden}
+
+/* ===== ПАНЕЛЬ ===== */
+.panel{width:460px;min-width:460px;background:#22252d;border-right:1px solid #363a44;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.panel::-webkit-scrollbar{width:5px}
+.panel::-webkit-scrollbar-thumb{background:#444;border-radius:3px}
+
+@media(max-height:900px){
+    .panel{padding:8px 10px;gap:5px}
+    .section{padding:7px 9px;gap:5px}
+    h1{font-size:12px;margin-bottom:0}
+    .slider-row label{width:90px;font-size:10px}
+    .zone-header{padding:4px 8px;font-size:11px}
+    .toggle-btn{padding:3px 6px;font-size:9.5px}
+    input[type="text"]{padding:4px 7px;font-size:12px}
+    .field label{font-size:10px}
+    .actions{gap:5px}
+    .btn-action{padding:8px 6px;font-size:11.5px}
+}
+
+/* ===== МОБИЛЬНАЯ АДАПТАЦИЯ ===== */
+@media(max-width:768px){
+    body{flex-direction:column;overflow:hidden}
+    .panel{
+        position:fixed;top:0;left:0;width:320px;height:100vh;
+        z-index:100;border-right:1px solid #363a44;
+        transform:translateX(-100%);transition:transform .25s ease;
+    }
+    .panel.open{transform:translateX(0)}
+    .btn-menu-toggle{display:flex}
+    .preview-area{width:100%;height:100vh;padding:10px}
+    /* Оверлей при открытой панели */
+    .panel-overlay{
+        display:none;position:fixed;top:0;left:0;width:100%;height:100%;
+        background:rgba(0,0,0,.5);z-index:90;
+    }
+    .panel-overlay.visible{display:block}
+}
+
+h1{font-size:14px;font-weight:700;color:#fff;letter-spacing:.5px;display:flex;align-items:center;gap:8px;margin-bottom:2px}
+h1 span{color:#6c9fff}
+
+.section{background:#2a2e38;border-radius:7px;padding:10px 12px;display:flex;flex-direction:column;gap:7px}
+.section-title{font-size:10.5px;text-transform:uppercase;letter-spacing:1.1px;color:#d4a843;font-weight:600;margin-bottom:1px}
+
+.field{display:flex;flex-direction:column;gap:2px}
+.field label{font-size:11px;color:#d4a843;font-weight:500}
+input[type="text"]{background:#1e2128;border:1px solid #3a3f4c;border-radius:5px;padding:6px 9px;color:#fff;font-size:13px;outline:none;transition:border-color .2s;width:100%}
+input[type="text"]:focus{border-color:#6c9fff}
+
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.toggle-group{display:inline-flex;background:#1e2128;border-radius:5px;overflow:hidden;border:1px solid #3a3f4c;flex-shrink:0}
+.toggle-btn{padding:4px 8px;font-size:10.5px;background:transparent;color:#8a9ab5;border:none;cursor:pointer;transition:all .12s;white-space:nowrap}
+.toggle-btn.active{background:#6c9fff;color:#fff;font-weight:600}
+
+.slider-row{display:flex;align-items:center;gap:6px}
+.slider-row label{font-size:11px;color:#d4a843;width:105px;flex-shrink:0;text-align:right}
+.slider-row input[type="range"]{flex:1;height:3px;-webkit-appearance:none;appearance:none;background:#3a3f4c;border-radius:2px;outline:none}
+.slider-row input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;background:#6c9fff;border-radius:50%;cursor:pointer;border:2px solid #1a1d23;box-shadow:0 0 0 1px rgba(108,159,255,.5)}
+.slider-val{font-size:10.5px;color:#6c9fff;min-width:32px;text-align:right;font-weight:600}
+
+hr.sep{border:none;border-top:1px solid #3a3f4c;margin:2px 0}
+
+/* --- Логотип зона --- */
+.logo-zone{border:2px dashed #3a3f4c;border-radius:7px;text-align:center;cursor:pointer;transition:all .2s;position:relative;width:80px;height:80px;display:flex;align-items:center;justify-content:center}
+.logo-zone:hover,.logo-zone.dragover{border-color:#6c9fff;background:rgba(108,159,255,.06)}
+.logo-zone img{max-width:70px;max-height:70px;object-fit:contain}
+.logo-zone .placeholder{color:#6a7389;font-size:10px;line-height:1.2}
+
+.btn-remove-logo{background:rgba(231,76,94,.13);color:#e74c5e;border:none;border-radius:4px;padding:4px 10px;font-size:10.5px;cursor:pointer;width:fit-content}
+
+/* --- Зоны (аккордеон) --- */
+.zone-block{background:#252830;border-radius:5px;overflow:hidden}
+.zone-header{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;cursor:pointer;user-select:none;font-size:12px;font-weight:600;color:#d4a843;transition:background .12s}
+.zone-header:hover{background:#2e3240}
+.zone-arrow{font-size:9px;transition:transform .2s;color:#6c9fff}
+.zone-block.open .zone-arrow{transform:rotate(180deg)}
+.zone-body{display:none;padding:8px 10px;flex-direction:column;gap:5px;border-top:1px solid #3a3f4c}
+.zone-block.open .zone-body{display:flex}
+
+/* --- Кнопки действий --- */
+.actions{display:flex;gap:6px}
+.btn-action{flex:1;padding:8px;border-radius:6px;border:none;font-size:12px;font-weight:600;cursor:pointer;transition:all .12s}
+
+.h-line{position:absolute;z-index:3;height:5px;background:#000;display:none;left:50%;transform:translateX(-50%)}
+.btn-primary{background:#6c9fff;color:#fff}
+.btn-primary:hover{background:#5a8de8}
+.btn-secondary{background:#3a3f4c;color:#ccc}
+.btn-secondary:hover{background:#474d5e}
+
+/* ===== ПРЕВЬЮ ===== */
+.preview-area{flex:1;display:flex;align-items:center;justify-content:center;padding:20px;background:#1a1d23;position:relative}
+
+/* Кнопка меню для мобильных */
+.btn-menu-toggle{display:flex;position:absolute;top:10px;left:10px;z-index:50;width:38px;height:38px;border-radius:8px;background:#2a2e38;border:1px solid #3a3f4c;color:#d4a843;font-size:18px;cursor:pointer;align-items:center;justify-content:center;line-height:1}
+.btn-menu-toggle:hover{background:#353a47}
+
+.badge-frame{background:#fff;position:relative;box-shadow:0 8px 40px rgba(0,0,0,.5);overflow:hidden}
+
+.corner-mark{position:absolute;width:6px;height:6px;z-index:10;line-height:0}
+.corner-mark.tl{top:0;left:0}.corner-mark.tr{top:0;right:0;transform:rotate(90deg)}
+.corner-mark.br{bottom:0;right:0;transform:rotate(180deg)}.corner-mark.bl{bottom:0;left:0;transform:rotate(270deg)}
+.corner-mark svg{width:100%;height:100%;display:block}
+
+.logo-layer{position:absolute;z-index:1;display:flex;align-items:center;justify-content:center}
+.logo-layer img{max-width:100%;max-height:100%;object-fit:contain}
+
+.text-zone{position:absolute;overflow:hidden}
+.badge-org,.badge-name div,.badge-role{word-break:break-word;hyphens:auto}
+
+.padding-guide{position:absolute;border:1.5px dashed rgba(255,80,80,.4);border-radius:2px;pointer-events:none;z-index:5}
+
+/* цвет-метка */
+.color-swatch{display:inline-block;width:16px;height:16px;border-radius:3px;border:1px solid #555;vertical-align:middle;cursor:pointer}
+</style>
+</head>
+<body>
+
+<!-- ==================== ПАНЕЛЬ УПРАВЛЕНИЯ ==================== -->
+<div class="panel">
+    <h1><span>◆</span> Конструктор бейджика</h1>
+
+    <!-- Размер + Логотип -->
+    <div class="section" style="flex-direction:row;gap:14px;align-items:flex-start;">
+        <!-- Слева: размер бейджа -->
+        <div style="flex-shrink:0;display:flex;flex-direction:column;gap:6px;">
+            <span class="section-title">Размер</span>
+            <div style="display:flex;flex-direction:column;gap:4px;">
+                <div class="field"><label>Ш (мм)</label><input type="text" id="badgeW" value="70" style="width:60px;"></div>
+                <div class="field"><label>В (мм)</label><input type="text" id="badgeH" value="40" style="width:60px;"></div>
+            </div>
+        </div>
+        <!-- Справа: логотип -->
+        <div style="flex:1;display:flex;flex-direction:column;gap:5px;align-items:center;">
+            <div class="row" style="justify-content:space-between;width:100%;">
+                <span class="section-title" style="margin:0;">Логотип</span>
+                <button class="btn-remove-logo" id="btnRemoveLogo" style="display:none;font-size:10px;padding:3px 8px;">✕</button>
+            </div>
+            <div class="logo-zone" id="logoZone"><span class="placeholder">Файл</span></div>
+            <div class="row" style="gap:4px;">
+                <div class="toggle-group">
+                    <button class="toggle-btn active" data-logo-pos="left-top">↖</button>
+                    <button class="toggle-btn" data-logo-pos="right-top">↗</button>
+                    <button class="toggle-btn" data-logo-pos="left-mid">←</button>
+                    <button class="toggle-btn" data-logo-pos="right-mid">→</button>
+                </div>
+            </div>
+            <div class="slider-row"><label>Размер (%)</label><input type="range" id="slLogoSize" min="10" max="95" value="33" step="1"><span class="slider-val" id="valLogoSize">33</span></div>
+        </div>
+    </div>
+
+    <!-- Данные -->
+    <div class="section">
+        <div class="field"><label>Организация</label><input type="text" id="inpOrg" spellcheck="false"></div>
+        <div style="display:flex;flex-direction:column;gap:4px;">
+            <label style="font-size:11px;color:#d4a843;font-weight:500;">ФИО</label>
+            <input type="text" id="inpNameAuto" placeholder="Фамилия Имя Отчество" spellcheck="false">
+            <div class="toggle-group" id="nameModeTogglePanel">
+                <button class="toggle-btn active" data-name-mode="auto">2 строки</button>
+                <button class="toggle-btn" data-name-mode="three">3 строки</button>
+            </div>
+        </div>
+        <div class="field"><label>Должность</label><input type="text" id="inpRole" spellcheck="false"></div>
+    </div>
+
+    <!-- Зона: Организация -->
+    <div class="section" style="padding:8px 12px;">
+        <div class="zone-block open" data-zone="org">
+            <div class="zone-header"><span>🏢 Организация</span><span class="zone-arrow">▼</span></div>
+            <div class="zone-body">
+                <div class="slider-row"><label>Размер (px)</label><input type="range" id="slOrgSize" min="8" max="40" value="20" step="0.5"><span class="slider-val" id="valOrgSize">20</span></div>
+                <div class="slider-row"><label>Межбукв. (em)</label><input type="range" id="slOrgLS" min="-0.05" max="0.3" value="0.02" step="0.005"><span class="slider-val" id="valOrgLS">0.02</span></div>
+                <div class="slider-row"><label>Межстроч. (em)</label><input type="range" id="slOrgLH" min="0.9" max="2.5" value="1.3" step="0.05"><span class="slider-val" id="valOrgLH">1.3</span></div>
+                <div class="slider-row"><label>Смещение X (мм)</label><input type="range" id="slOrgX" min="-30" max="30" value="0" step="0.2"><span class="slider-val" id="valOrgX">0</span></div>
+                <div class="slider-row"><label>Смещение Y (мм)</label><input type="range" id="slOrgY" min="-5" max="8" value="3" step="0.2"><span class="slider-val" id="valOrgY">3</span></div>
+                <hr class="sep">
+                <div class="row" style="gap:8px;flex-wrap:wrap;">
+                    <label style="font-size:11px;color:#9aa5b8;">Цвет:</label>
+                    <input type="color" id="inpOrgColor" value="#000000" style="width:26px;height:22px;border:none;background:none;cursor:pointer;padding:0">
+                    <span class="section-title" style="font-size:10.5px;margin:0;">Шрифт:</span>
+                    <div class="toggle-group">
+                        <button class="toggle-btn active" data-org-font="impact">Impact</button>
+                        <button class="toggle-btn" data-org-font="default">Обычн.</button>
+                        <button class="toggle-btn" data-org-font="bold">Жирн.</button>
+                    </div>
+                </div>
+                <div class="row" style="gap:8px;flex-wrap:wrap;">
+                    <span class="section-title" style="font-size:10.5px;margin:0;">Выравнивание:</span>
+                    <div class="toggle-group">
+                        <button class="toggle-btn active" data-org-align="center">Центр</button>
+                        <button class="toggle-btn" data-org-align="left">Лево</button>
+                        <button class="toggle-btn" data-org-align="right">Право</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Зона: ФИО -->
+    <div class="section" style="padding:8px 12px;">
+        <div class="zone-block open" data-zone="name">
+            <div class="zone-header"><span>👤 ФИО</span><span class="zone-arrow">▼</span></div>
+            <div class="zone-body">
+                <div class="slider-row"><label>Размер (px)</label><input type="range" id="slNameSize" min="25" max="120" value="45" step="0.5"><span class="slider-val" id="valNameSize">45</span></div>
+                <div class="slider-row"><label>Межбукв. (em)</label><input type="range" id="slNameLS" min="-0.05" max="0.3" value="0.02" step="0.005"><span class="slider-val" id="valNameLS">0.02</span></div>
+                <div class="slider-row"><label>Межстроч. (em)</label><input type="range" id="slNameLH" min="0.9" max="2.5" value="1.3" step="0.05"><span class="slider-val" id="valNameLH">1.3</span></div>
+                <div class="slider-row"><label>Смещение Y (мм)</label><input type="range" id="slNameY" min="-8" max="8" value="0" step="0.2"><span class="slider-val" id="valNameY">0</span></div>
+                <hr class="sep">
+                <div class="row" style="gap:8px;flex-wrap:wrap;">
+                    <label style="font-size:11px;color:#9aa5b8;">Цвет:</label>
+                    <input type="color" id="inpNameColor" value="#cc0000" style="width:26px;height:22px;border:none;background:none;cursor:pointer;padding:0">
+                    <span class="section-title" style="font-size:10.5px;margin:0;">Шрифт:</span>
+                    <div class="toggle-group">
+                        <button class="toggle-btn active" data-name-font="impact">Impact</button>
+                        <button class="toggle-btn" data-name-font="default">Обычн.</button>
+                        <button class="toggle-btn" data-name-font="bold">Жирн.</button>
+                    </div>
+                </div>
+                <div class="row" style="gap:8px;flex-wrap:wrap;">
+                    <span class="section-title" style="font-size:10.5px;margin:0;">Выравнивание:</span>
+                    <div class="toggle-group">
+                        <button class="toggle-btn active" data-name-align="center">Центр</button>
+                        <button class="toggle-btn" data-name-align="left">Лево</button>
+                        <button class="toggle-btn" data-name-align="right">Право</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Зона: Должность -->
+    <div class="section" style="padding:8px 12px;">
+        <div class="zone-block open" data-zone="role">
+            <div class="zone-header"><span>💼 Должность</span><span class="zone-arrow">▼</span></div>
+            <div class="zone-body">
+                <div class="slider-row"><label>Размер (px)</label><input type="range" id="slRoleSize" min="6" max="30" value="20" step="0.5"><span class="slider-val" id="valRoleSize">20</span></div>
+                <div class="slider-row"><label>Межбукв. (em)</label><input type="range" id="slRoleLS" min="-0.05" max="0.3" value="0.02" step="0.005"><span class="slider-val" id="valRoleLS">0.02</span></div>
+                <div class="slider-row"><label>Межстроч. (em)</label><input type="range" id="slRoleLH" min="0.9" max="2.5" value="1.3" step="0.05"><span class="slider-val" id="valRoleLH">1.3</span></div>
+                <div class="slider-row"><label>Смещение X (мм)</label><input type="range" id="slRoleX" min="-30" max="30" value="0" step="0.2"><span class="slider-val" id="valRoleX">0</span></div>
+                <div class="slider-row"><label>Смещение Y (мм)</label><input type="range" id="slRoleY" min="-8" max="5" value="-3" step="0.2"><span class="slider-val" id="valRoleY">-3</span></div>
+                <hr class="sep">
+                <div class="row" style="gap:8px;flex-wrap:wrap;">
+                    <label style="font-size:11px;color:#9aa5b8;">Цвет:</label>
+                    <input type="color" id="inpRoleColor" value="#000000" style="width:26px;height:22px;border:none;background:none;cursor:pointer;padding:0">
+                    <span class="section-title" style="font-size:10.5px;margin:0;">Шрифт:</span>
+                    <div class="toggle-group">
+                        <button class="toggle-btn active" data-role-font="impact">Impact</button>
+                        <button class="toggle-btn" data-role-font="default">Обычн.</button>
+                        <button class="toggle-btn" data-role-font="bold">Жирн.</button>
+                    </div>
+                </div>
+                <div class="row" style="gap:8px;flex-wrap:wrap;">
+                    <span class="section-title" style="font-size:10.5px;margin:0;">Выравнивание:</span>
+                    <div class="toggle-group">
+                        <button class="toggle-btn active" data-role-align="center">Центр</button>
+                        <button class="toggle-btn" data-role-align="left">Лево</button>
+                        <button class="toggle-btn" data-role-align="right">Право</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Линии -->
+    <div class="section" style="padding:8px 12px;">
+        <div class="row" style="justify-content:space-between;align-items:center;cursor:pointer;" id="linesToggleHeader">
+            <span class="section-title" style="margin:0;">— Линии</span>
+            <button class="btn-action btn-secondary" id="btnAddLines" style="font-size:11px;padding:4px 10px;">+ Добавить</button>
+        </div>
+        <div id="linesPanelBody" style="display:none;margin-top:8px;">
+            <!-- Верхняя линия -->
+            <div class="zone-block open" data-zone="lineTop">
+                <div class="zone-header"><span>Верхняя (Организация / ФИО)</span><span class="zone-arrow">▼</span></div>
+                <div class="zone-body">
+                    <div class="row" style="gap:8px;align-items:center;">
+                        <label style="font-size:11px;color:#9aa5b8;">Вкл:</label>
+                        <button class="toggle-btn active" id="btnLineTopOff">Нет</button>
+                        <button class="toggle-btn" id="btnLineTopOn">Да</button>
+                    </div>
+                    <div class="slider-row"><label>Длина (%)</label><input type="range" id="slLineTopLen" min="10" max="100" value="60" step="1"><span class="slider-val" id="valLineTopLen">60</span></div>
+                    <div class="slider-row"><label>Толщина (px)</label><input type="range" id="slLineThick" min="1" max="15" value="3" step="0.5"><span class="slider-val" id="valLineThick">3</span></div>
+                    <div class="slider-row"><label>Смещение X (мм)</label><input type="range" id="slLineTopX" min="-30" max="30" value="0" step="0.2"><span class="slider-val" id="valLineTopX">0</span></div>
+                    <div class="slider-row"><label>Смещение Y (мм)</label><input type="range" id="slLineTopY" min="-15" max="15" value="0" step="0.2"><span class="slider-val" id="valLineTopY">0</span></div>
+                    <div class="row" style="gap:8px;flex-wrap:wrap;"><label style="font-size:11px;color:#9aa5b8;">Цвет:</label><input type="color" id="inpLineTopColor" value="#000000" style="width:26px;height:22px;border:none;background:none;cursor:pointer;padding:0"></div>
+                </div>
+            </div>
+            <!-- Нижняя линия -->
+            <div class="zone-block open" data-zone="lineBot">
+                <div class="zone-header"><span>Нижняя (ФИО / Должность)</span><span class="zone-arrow">▼</span></div>
+                <div class="zone-body">
+                    <div class="row" style="gap:8px;align-items:center;">
+                        <label style="font-size:11px;color:#9aa5b8;">Вкл:</label>
+                        <button class="toggle-btn active" id="btnLineBotOff">Нет</button>
+                        <button class="toggle-btn" id="btnLineBotOn">Да</button>
+                    </div>
+                    <div class="slider-row"><label>Длина (%)</label><input type="range" id="slLineBotLen" min="10" max="100" value="60" step="1"><span class="slider-val" id="valLineBotLen">60</span></div>
+                    <div class="slider-row"><label>Толщина (px)</label><input type="range" id="slLineBotThick" min="1" max="15" value="3" step="0.5"><span class="slider-val" id="valLineBotThick">3</span></div>
+                    <div class="slider-row"><label>Смещение X (мм)</label><input type="range" id="slLineBotX" min="-30" max="30" value="0" step="0.2"><span class="slider-val" id="valLineBotX">0</span></div>
+                    <div class="slider-row"><label>Смещение Y (мм)</label><input type="range" id="slLineBotY" min="-15" max="15" value="0" step="0.2"><span class="slider-val" id="valLineBotY">0</span></div>
+                    <div class="row" style="gap:8px;flex-wrap:wrap;"><label style="font-size:11px;color:#9aa5b8;">Цвет:</label><input type="color" id="inpLineBotColor" value="#000000" style="width:26px;height:22px;border:none;background:none;cursor:pointer;padding:0"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Общие -->
+    <div class="section" style="padding:8px 12px;">
+        <div class="slider-row"><label>Отступ (мм)</label><input type="range" id="slPadding" min="0.5" max="8" value="2.5" step="0.1"><span class="slider-val" id="valPadding">2.5</span></div>
+    </div>
+
+    <!-- Действия -->
+    <div class="actions">
+        <button class="btn-action btn-primary" id="btnSavePng">💾 Сохранить PNG</button>
+        <button class="btn-action btn-reset" id="btnReset">↺ Сброс</button>
+    </div>
+
+    <div style="font-size:10px;color:#5a6377;text-align:center;">450 dpi · <span id="dpiInfo">70×40 мм</span></div>
+</div>
+
+<!-- ==================== ПРЕВЬЮ ==================== -->
+<div class="preview-area" id="previewArea">
+    <button class="btn-menu-toggle" id="btnMenuToggle">☰</button>
+    <div class="panel-overlay" id="panelOverlay"></div>
+    <div class="badge-frame" id="badgeFrame">
+        <div class="corner-mark tl"><svg viewBox="0 0 12 12"><polygon points="0,0 12,0 0,12" fill="#000"/></svg></div>
+        <div class="corner-mark tr"><svg viewBox="0 0 12 12"><polygon points="0,0 12,0 0,12" fill="#000"/></svg></div>
+        <div class="corner-mark br"><svg viewBox="0 0 12 12"><polygon points="0,0 12,0 0,12" fill="#000"/></svg></div>
+        <div class="corner-mark bl"><svg viewBox="0 0 12 12"><polygon points="0,0 12,0 0,12" fill="#000"/></svg></div>
+
+        <div class="padding-guide" id="paddingGuide"></div>
+        <div class="logo-layer" id="logoLayer"></div>
+
+        <!-- Линии -->
+        <div class="h-line" id="lineTop"></div>
+        <div class="h-line" id="lineBot"></div>
+
+        <!-- Три независимые текстовые зоны -->
+        <div class="text-zone" id="zoneOrg"><div id="renderOrg"></div></div>
+        <div class="text-zone" id="zoneName"><div id="renderName"></div></div>
+        <div class="text-zone" id="zoneRole"><div id="renderRole"></div></div>
+    </div>
+</div>
+
+<script>
+// ==================== СОСТОЯНИЕ ====================
+const state = {
+    badgeW: 70, badgeH: 40,
+
+    org: 'ООО «Ромашка»',
+    nameAuto: 'Иванов Мария Сергеевна',
+    lastName: 'Иванов', firstName: 'Мария', middleName: 'Сергеевна',
+    role: 'Ведущий специалист отдела кадров',
+    nameMode: 'auto',
+
+    logoPos: 'left-top',
+    logoSizePct: 33,       // стартовый = 1/3 высоты бейджа
+    paddingMm: 2.5,
+
+    orgSize:20, orgLS:0.02, orgLH:1.3, orgX:0, orgY:3,
+    orgColor:'#000000', orgFont:'impact', orgAlign:'center',
+
+    nameSize:45, nameLS:0.02, nameLH:1.3, nameX:0, nameY:0,
+    nameColor:'#cc0000', nameFont:'impact', nameAlign:'center',
+
+    roleSize:20, roleLS:0.02, roleLH:1.3, roleX:0, roleY:-3,
+    roleColor:'#000000', roleFont:'impact', roleAlign:'center',
+
+    lineTop:{on:false,lenPct:60,thick:3,x:0,y:0,color:'#000000'},
+    lineBot:{on:false,lenPct:60,thick:3,x:0,y:0,color:'#000000'},
+};
+
+const PREVIEW_SCALE = 8;
+let logoDataUrl = null;
+
+// ==================== DOM ====================
+const $=id=>document.getElementById(id);
+const badgeFrame=$('badgeFrame');
+const paddingGuide=$('paddingGuide');
+const logoLayer=$('logoLayer');
+const zoneOrg=$('zoneOrg'), zoneName=$('zoneName'), zoneRole=$('zoneRole');
+const renderOrg=$('renderOrg'), renderName=$('renderName'), renderRole=$('renderRole');
+const lineTopEl=$('lineTop'), lineBotEl=$('lineBot');
+const logoZone=$('logoZone');
+const btnRemoveLogo=$('btnRemoveLogo');
+
+// ==================== ФИО: парсинг и форматирование ====================
+function parseAuto(str) {
+    // "иванов мария сергеевна" → ["ИВАНОВ", "Мария Сергеевна"]
+    const parts = str.trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return [];
+    if (parts.length === 1) return [parts[0].toUpperCase()];
+
+    // Первое слово — фамилия (ВСЕ ЗАГЛАВНЫЕ)
+    const last = parts[0].toUpperCase();
+
+    // Остальные — имя + отчество, только первые буквы заглавные
+    let rest = parts.slice(1).map(w => {
+        if (!w) return '';
+        if (w.length === 1) return w.toUpperCase() + '.';
+        return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+    }).filter(Boolean);
+
+    // Если одно слово после фамилии — это имя, возвращаем две строки: [Фамилия, Имя]
+    if (rest.length === 1) return [last, rest[0]];
+    // Два слова после фамилии → имя и отчество на отдельных строках? Нет — пользователь хочет "имя отчество" вместе.
+    // Но в режиме "2 строки": строка1 = Фамилия, строка2 = Имя Отчество (вместе)
+    return [last, rest.join(' ')];
+}
+
+function formatThree(lastR, firstR, midR) {
+    const lines=[];
+    if(lastR.trim())  lines.push(lastR.trim().toUpperCase());
+    if(firstR.trim()){const w=firstR.trim();lines.push(w.charAt(0).toUpperCase()+w.slice(1).toLowerCase());}
+    if(midR.trim())   {const w=midR.trim();  lines.push(w.charAt(0).toUpperCase()+w.slice(1).toLowerCase());}
+    return lines;
+}
+
+function getNameLines() {
+    if(state.nameMode==='three'){
+        // Парсим ту же строку на 3 части: Фамилия / Имя / Отчество
+        const parts = state.nameAuto.trim().split(/\s+/).filter(Boolean);
+        const lines=[];
+        if(parts[0]) lines.push(parts[0].toUpperCase());
+        if(parts[1]) {const w=parts[1];lines.push(w.charAt(0).toUpperCase()+w.slice(1).toLowerCase());}
+        if(parts[2]) {const w=parts[2];lines.push(w.charAt(0).toUpperCase()+w.slice(1).toLowerCase());}
+        return lines;
+    }
+    return parseAuto(state.nameAuto);
+}
+
+// ==================== ШРИФТ CSS ====================
+function fontCSS(type) {
+    switch(type){
+        case 'bold':   return 'font-family:inherit;font-weight:900;';
+        case 'impact': return "font-family:'Impact','Arial Black',sans-serif;";
+        default:       return '';
+    }
+}
+
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+
+// ==================== РЕНДЕР ====================
+function render() {
+    const pxW=state.badgeW*PREVIEW_SCALE, pxH=state.badgeH*PREVIEW_SCALE;
+    badgeFrame.style.width=pxW+'px';
+    badgeFrame.style.height=pxH+'px';
+
+    // --- Пунктир отступа ---
+    const padPx=state.paddingMm*PREVIEW_SCALE;
+    paddingGuide.style.cssText=`top:${padPx}px;left:${padPx}px;right:${padPx}px;bottom:${padPx}px;border:1.5px dashed rgba(255,80,80,.4);border-radius:2px;position:absolute;pointer-events:none;z-index:5;`;
+
+    // --- Логотип (абсолютный слой) ---
+    if(logoDataUrl){
+        const innerPadPct=(state.paddingMm/Math.min(state.badgeW,state.badgeH)*100).toFixed(2);
+        let posCSS='';
+        switch(state.logoPos){
+            case 'left-top':  posCSS=`top:${innerPadPct}%;left:${innerPadPct}%;`;break;
+            case 'right-top': posCSS=`top:${innerPadPct}%;right:${innerPadPct}%;`;break;
+            case 'left-mid':  posCSS=`top:50%;transform:translateY(-50%);left:${innerPadPct}%;`;break;
+            case 'right-mid': posCSS=`top:50%;transform:translateY(-50%);right:${innerPadPct}%;`;break;
+        }
+        logoLayer.style.cssText=`position:absolute;z-index:1;display:flex;width:${state.logoSizePct}%;height:auto;${posCSS}`;
+        logoLayer.innerHTML=`<img src="${logoDataUrl}" style="max-width:100%;max-height:${pxH*0.9}px;object-fit:contain;">`;
+    } else {
+        logoLayer.style.cssText='position:absolute;z-index:1;display:none;';
+        logoLayer.innerHTML='';
+    }
+
+    // --- Текстовые зоны (абсолютные, ограничены рамкой бейджа) ---
+    const padTop=padPx*0.45, padSide=padPx;
+
+    // Вспомогательная: вычисляет left/right/top/bottom с учётом смещений и ограничениями
+    function clampZone(baseLeft, baseRight, baseTopOrBottom, offsetMM, isTop) {
+        const offPx = offsetMM * PREVIEW_SCALE;
+        let posVal = (isTop ? baseTopOrBottom : baseTopOrBottom) + offPx;
+        // Ограничиваем: не выше 0 и не ниже pxH (для top) / не меньше 0 и не выше pxH (для bottom)
+        if (posVal < 2) posVal = 2;
+        if (isTop && posVal > pxH - 10) posVal = pxH - 10;
+        return posVal.toFixed(1);
+    }
+
+    // Организация — сверху + смещения X/Y, ограничена по высоте
+    const orgOffX = state.orgX * PREVIEW_SCALE;
+    const orgOffY = state.orgY * PREVIEW_SCALE;
+    let orgTop = padTop + orgOffY;
+    if (orgTop < 2) orgTop = 2;
+    // Не даём выйти за низ бейджа
+    let orgMaxH = pxH - orgTop - 4;
+    zoneOrg.style.cssText=`position:absolute;top:${orgTop.toFixed(1)}px;left:${Math.max(padSide+orgOffX, 2).toFixed(1)}px;right:${padSide}px;text-align:${state.orgAlign};overflow:hidden;z-index:2;max-height:${Math.max(orgMaxH, 10).toFixed(1)}px;`;
+
+    renderOrg.style.cssText=`font-size:${state.orgSize}px;letter-spacing:${state.orgLS}em;line-height:${state.orgLH};color:${state.orgColor};${fontCSS(state.orgFont)}`;
+    renderOrg.innerHTML=state.org?esc(state.org):'';
+
+    // ФИО — по центру + смещение Y, ограничено сверху и снизу
+    const nameOffY = state.nameY * PREVIEW_SCALE;
+    zoneName.style.cssText=`position:absolute;top:50%;transform:translateY(calc(-50% + ${nameOffY.toFixed(1)}px));left:${padSide}px;right:${padSide}px;text-align:${state.nameAlign};overflow:hidden;z-index:2;max-height:${Math.max(pxH - padTop*2, 10).toFixed(1)}px;`;
+
+    const nameLines=getNameLines();
+    renderName.style.cssText=`font-size:${state.nameSize}px;letter-spacing:${state.nameLS}em;line-height:${state.nameLH};color:${state.nameColor};${fontCSS(state.nameFont)}`;
+    renderName.innerHTML=nameLines.map(l=>'<div>'+esc(l)+'</div>').join('');
+
+    // Должность — снизу + смещения X/Y (отрицательное Y = вверх)
+    const roleOffX = state.roleX * PREVIEW_SCALE;
+    const roleOffY = -state.roleY * PREVIEW_SCALE; // инвертируем: отрицательное значение слайдера = вверх
+    let roleBottom = padTop + roleOffY;
+    if (roleBottom < 2) roleBottom = 2;
+    let roleMaxH = pxH - roleBottom - 4;
+    zoneRole.style.cssText=`position:absolute;bottom:${roleBottom.toFixed(1)}px;left:${Math.max(padSide+roleOffX, 2).toFixed(1)}px;right:${padSide}px;text-align:${state.roleAlign};overflow:hidden;z-index:2;max-height:${Math.max(roleMaxH, 10).toFixed(1)}px;`;
+
+    renderRole.style.cssText=`font-size:${state.roleSize}px;letter-spacing:${state.roleLS}em;line-height:${state.roleLH};color:${state.roleColor};${fontCSS(state.roleFont)}`;
+    renderRole.innerHTML=state.role?esc(state.role):'';
+
+    // --- Горизонтальные линии ---
+    const innerW = pxW - padSide*2; // ширина внутренней области (между отступами)
+
+    // Верхняя линия: центр по X холста, 35% высоты по Y
+    if(state.lineTop.on){
+        const lt=state.lineTop;
+        const lineW = innerW * (lt.lenPct / 100);
+        const topY = pxH * 0.35 + lt.y * PREVIEW_SCALE; // центр линии по Y
+        const leftX = (pxW - lineW)/2 + lt.x * PREVIEW_SCALE;
+        lineTopEl.style.cssText=`position:absolute;z-index:3;display:block;height:${lt.thick}px;width:${lineW.toFixed(1)}px;background:${lt.color};left:${Math.max(padSide, Math.min(leftX, pxW-padSide-lineW)).toFixed(1)}px;top:${topY.toFixed(1)}px;transform:translateY(-50%);border-radius:1px;`;
+    } else {
+        lineTopEl.style.display='none';
+    }
+
+    // Нижняя линия: центр по X холста, 65% высоты по Y
+    if(state.lineBot.on){
+        const lb=state.lineBot;
+        const lineW = innerW * (lb.lenPct / 100);
+        const botY = pxH * 0.65 + lb.y * PREVIEW_SCALE; // центр линии по Y
+        const leftX = (pxW - lineW)/2 + lb.x * PREVIEW_SCALE;
+        lineBotEl.style.cssText=`position:absolute;z-index:3;display:block;height:${lb.thick}px;width:${lineW.toFixed(1)}px;background:${lb.color};left:${Math.max(padSide, Math.min(leftX, pxW-padSide-lineW)).toFixed(1)}px;top:${botY.toFixed(1)}px;transform:translateY(-50%);border-radius:1px;`;
+    } else {
+        lineBotEl.style.display='none';
+    }
+
+    $('dpiInfo').textContent=`${state.badgeW}×${state.badgeH} мм`;
+}
+
+// ==================== ПОЛЯ ВВОДА ====================
+$('inpOrg').addEventListener('input', e=>{state.org=e.target.value;render();});
+$('inpRole').addEventListener('input',e=>{state.role=e.target.value;render();});
+$('inpNameAuto').addEventListener('input',e=>{state.nameAuto=e.target.value;render();});
+
+// Режим ФИО
+document.querySelectorAll('[data-name-mode]').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+        document.querySelectorAll('[data-name-mode]').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        state.nameMode=btn.dataset.nameMode;
+        render();
+    });
+});
+
+$('badgeW').addEventListener('change',e=>{const v=parseFloat(e.target.value);if(v>0){state.badgeW=v;render();}});
+$('badgeH').addEventListener('change',e=>{const v=parseFloat(e.target.value);if(v>0){state.badgeH=v;render();}});
+
+// ==================== СЛАЙДЕРЫ ====================
+function bindSlider(sliderId,valId,prop){
+    $(sliderId).addEventListener('input',function(){
+        state[prop]=parseFloat(this.value);
+        $(valId).textContent=this.value;
+        render();
+    });
+}
+
+bindSlider('slOrgSize','valOrgSize','orgSize');
+bindSlider('slOrgLS','valOrgLS','orgLS');
+bindSlider('slOrgLH','valOrgLH','orgLH');
+bindSlider('slOrgX','valOrgX','orgX');
+bindSlider('slOrgY','valOrgY','orgY');
+
+bindSlider('slNameSize','valNameSize','nameSize');
+bindSlider('slNameLS','valNameLS','nameLS');
+bindSlider('slNameLH','valNameLH','nameLH');
+bindSlider('slNameY','valNameY','nameY');
+
+bindSlider('slRoleSize','valRoleSize','roleSize');
+bindSlider('slRoleLS','valRoleLS','roleLS');
+bindSlider('slRoleLH','valRoleLH','roleLH');
+bindSlider('slRoleX','valRoleX','roleX');
+bindSlider('slRoleY','valRoleY','roleY');
+
+bindSlider('slLogoSize','valLogoSize','logoSizePct');
+bindSlider('slPadding','valPadding','paddingMm');
+
+// ==================== ЦВЕТА ====================
+$('inpOrgColor').addEventListener('input',function(){state.orgColor=this.value;$('valOrgColor')&&($('valOrgColor').textContent=this.value.toUpperCase());render();});
+$('inpNameColor').addEventListener('input',function(){state.nameColor=this.value;render();});
+$('inpRoleColor').addEventListener('input',function(){state.roleColor=this.value;render();});
+
+// ==================== ЛИНИИ: обработчики ====================
+// Включение/выключение верхней линии
+$('btnLineTopOff').addEventListener('click',()=>{state.lineTop.on=false;$('btnLineTopOff').classList.add('active');$('btnLineTopOn').classList.remove('active');render();});
+$('btnLineTopOn').addEventListener('click',()=>{state.lineTop.on=true;$('btnLineTopOn').classList.add('active');$('btnLineTopOff').classList.remove('active');render();});
+// Включение/выключение нижней линии
+$('btnLineBotOff').addEventListener('click',()=>{state.lineBot.on=false;$('btnLineBotOff').classList.add('active');$('btnLineBotOn').classList.remove('active');render();});
+$('btnLineBotOn').addEventListener('click',()=>{state.lineBot.on=true;$('btnLineBotOn').classList.add('active');$('btnLineBotOff').classList.remove('active');render();});
+
+// Слайдеры линий
+$('slLineTopLen').oninput=function(){state.lineTop.lenPct=parseFloat(this.value);$('valLineTopLen').textContent=this.value;render();};
+$('slLineThick').oninput=function(){state.lineTop.thick=parseFloat(this.value);$('valLineThick').textContent=this.value;render();};
+$('slLineBotLen').oninput=function(){state.lineBot.lenPct=parseFloat(this.value);$('valLineBotLen').textContent=this.value;render();};
+$('slLineBotThick').oninput=function(){state.lineBot.thick=parseFloat(this.value);$('valLineBotThick').textContent=this.value;render();};
+
+// Смещения X/Y линий
+$('slLineTopX').addEventListener('input',function(){state.lineTop.x=parseFloat(this.value);$('valLineTopX').textContent=this.value;render();});
+$('slLineTopY').addEventListener('input',function(){state.lineTop.y=parseFloat(this.value);$('valLineTopY').textContent=this.value;render();});
+$('slLineBotX').addEventListener('input',function(){state.lineBot.x=parseFloat(this.value);$('valLineBotX').textContent=this.value;render();});
+$('slLineBotY').addEventListener('input',function(){state.lineBot.y=parseFloat(this.value);$('valLineBotY').textContent=this.value;render();});
+
+// Цвета линий
+$('inpLineTopColor').addEventListener('input',function(){state.lineTop.color=this.value;render();});
+$('inpLineBotColor').addEventListener('input',function(){state.lineBot.color=this.value;render();});
+
+// ==================== ШРИФТЫ ====================
+function bindToggle(attr,prop){
+    document.querySelectorAll(`[${attr}]`).forEach(btn=>{
+        btn.addEventListener('click',()=>{
+            document.querySelectorAll(`[${attr}]`).forEach(b=>b.classList.remove('active'));
+            btn.classList.add('active');
+            state[prop]=btn.getAttribute(attr);
+            render();
+        });
+    });
+}
+bindToggle('data-org-font','orgFont');
+bindToggle('data-name-font','nameFont');
+bindToggle('data-role-font','roleFont');
+
+// ==================== ВЫРАВНИВАНИЕ ====================
+function bindAlign(attr,prop){
+    document.querySelectorAll(`[${attr}]`).forEach(btn=>{
+        btn.addEventListener('click',()=>{
+            document.querySelectorAll(`[${attr}]`).forEach(b=>b.classList.remove('active'));
+            btn.classList.add('active');
+            state[prop]=btn.getAttribute(attr);
+            render();
+        });
+    });
+}
+bindAlign('data-org-align','orgAlign');
+bindAlign('data-name-align','nameAlign');
+bindAlign('data-role-align','roleAlign');
+
+// ==================== ЛОГОТИП: загрузка ====================
+function createFileInput(){
+    const inp=document.createElement('input');
+    inp.type='file';inp.accept='image/*';
+    inp.style.cssText='position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;';
+    inp.addEventListener('change',e=>{if(e.target.files[0])setLogo(e.target.files[0]);});
+    return inp;
+}
+
+function rebuildLogoZone(){
+    logoZone.innerHTML='';
+    if(logoDataUrl){
+        const img=document.createElement('img');img.src=logoDataUrl;
+        logoZone.appendChild(img);
+        btnRemoveLogo.style.display='inline-block';
+    } else {
+        logoZone.innerHTML='<span class="placeholder">Файл</span>';
+        btnRemoveLogo.style.display='none';
+    }
+    logoZone.appendChild(createFileInput());
+
+    logoZone.ondragover=ev=>{ev.preventDefault();logoZone.classList.add('dragover');};
+    logoZone.ondragleave=()=>logoZone.classList.remove('dragover');
+    logoZone.ondrop=ev=>{ev.preventDefault();logoZone.classList.remove('dragover');if(ev.dataTransfer.files[0])setLogo(ev.dataTransfer.files[0]);};
+}
+
+function setLogo(file){
+    if(!file||!file.type.startsWith('image/'))return;
+    const reader=new FileReader();
+    reader.onload=e=>{logoDataUrl=e.target.result;rebuildLogoZone();render();};
+    reader.readAsDataURL(file);
+}
+
+btnRemoveLogo.addEventListener('click',()=>{logoDataUrl=null;rebuildLogoZone();render();});
+rebuildLogoZone();
+
+// ==================== ПЕРЕКЛЮЧАТЕЛИ: лого позиция ====================
+document.querySelectorAll('[data-logo-pos]').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+        document.querySelectorAll('[data-logo-pos]').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        state.logoPos=btn.dataset.logoPos;
+        render();
+    });
+});
+
+// ==================== АККОРДЕОН ====================
+document.querySelectorAll('.zone-header').forEach(hdr=>{
+    hdr.addEventListener('click',()=>hdr.parentElement.classList.toggle('open'));
+});
+
+// ==================== СОХРАНИТЬ PNG (450 dpi) ====================
+$('btnSavePng').addEventListener('click',async()=>{
+    const DPI = 450;
+    const mmW=state.badgeW, mmH=state.badgeH;
+    // Рендерим в превью-пикселях (PREVIEW_SCALE px/мм), потом масштабируем
+    const previewW = mmW * PREVIEW_SCALE; // 560 для 70мм
+    const previewH = mmH * PREVIEW_SCALE; // 320 для 40мм
+    const upscaleFactor = DPI / 25.4 / PREVIEW_SCALE;
+    const canvasW = Math.round(previewW * upscaleFactor);
+    const canvasH = Math.round(previewH * upscaleFactor);
+
+    const canvas = document.createElement('canvas');
+    canvas.width = canvasW;
+    canvas.height = canvasH;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(upscaleFactor, upscaleFactor);
+
+    // Белый фон
+    ctx.fillStyle='#fff';
+    ctx.fillRect(0, 0, previewW, previewH);
+
+    // Те же параметры что в DOM-рендеринге
+    const padPx = state.paddingMm * PREVIEW_SCALE;
+    const padTop = padPx * 0.45;
+    const padSide = padPx;
+
+    // --- Логотип ---
+    function drawLogo(){
+        if(!logoDataUrl) return Promise.resolve();
+        return new Promise(resolve=>{
+            const img=new Image();
+            img.onload=()=>{
+                const logoW = previewW * (state.logoSizePct/100);
+                const innerPadC=(padPx/Math.min(mmW,mmH)*PREVIEW_SCALE);
+                let lx, ly;
+                switch(state.logoPos){
+                    case 'left-top':  lx=innerPadC; ly=innerPadC; break;
+                    case 'right-top': lx=previewW-innerPadC-logoW; ly=innerPadC; break;
+                    case 'left-mid':  lx=innerPadC; ly=(previewH-logoW*(img.naturalHeight/img.naturalWidth))/2; break;
+                    case 'right-mid': lx=previewW-innerPadC-logoW; ly=(previewH-logoW*(img.naturalHeight/img.naturalWidth))/2; break;
+                }
+                const dh = logoW * (img.naturalHeight/img.naturalWidth);
+                ctx.drawImage(img, lx, ly, logoW, dh);
+                resolve();
+            };
+            img.onerror=()=>resolve();
+            img.src=logoDataUrl;
+        });
+    }
+
+    // --- Текст (воспроизводит DOM-логику) ---
+    function drawText(){
+        const PS = PREVIEW_SCALE;
+
+        // Организация: top = padTop + orgY*PS, left = max(padSide+orgX*PS, 2), right=padSide
+        if(state.org){
+            ctx.save();
+            const offX = state.orgX * PS;
+            const offY = state.orgY * PS;
+            let top = padTop + offY;
+            if(top < 2) top = 2;
+            let left = Math.max(padSide + offX, 2);
+            let maxH = previewH - top - 4; // как в DOM
+            // Clip-зона как overflow:hidden в DOM
+            ctx.beginPath();
+            ctx.rect(left, top, previewW - padSide - left, maxH);
+            ctx.clip();
+
+            const fs = state.orgSize;
+            ctx.font=`${fs}px ${fontCSS(state.orgFont)}`;
+            if(state.orgFont==='bold') ctx.font='900 '+ctx.font;
+            ctx.fillStyle=state.orgColor;
+            ctx.textBaseline='top';
+            // Текст позиционируется относительно left (для center/right внутри зоны)
+            const zoneW = previewW - padSide - left; // ширина текстовой зоны
+            let tx;
+            switch(state.orgAlign){
+                case 'left':  tx=left+2; ctx.textAlign='left'; break;
+                case 'right': tx=left+zoneW-2; ctx.textAlign='right'; break;
+                default:      tx=left+zoneW/2; ctx.textAlign='center';
+            }
+            wrapTextCtx(ctx, state.org, tx, top+2, zoneW-4, fs*state.orgLH, false);
+            ctx.restore();
+        }
+
+        // ФИО: top=50%, translateY(-50% + nameY*PS), left=padSide, right=padSide
+        const nameLines = getNameLines();
+        if(nameLines.length){
+            ctx.save();
+            const offY = state.nameY * PS;
+            const zoneTop = 2; // overflow:hidden зона
+            const zoneH = previewH - padTop*2;
+            ctx.beginPath();
+            ctx.rect(padSide, Math.max(0, (previewH/2+offY-zoneH/2)), previewW-padSide*2, zoneH);
+            ctx.clip();
+
+            const fs = state.nameSize;
+            ctx.font=`${fs}px ${fontCSS(state.nameFont)}`;
+            if(state.nameFont==='bold') ctx.font='900 '+ctx.font;
+            ctx.fillStyle=state.nameColor;
+            ctx.textBaseline='middle';
+            const lh = fs * state.nameLH;
+            const totalH = nameLines.length * lh;
+            let tx2, al2;
+            switch(state.nameAlign){
+                case 'left':  tx2=padSide+2; al2='left'; break;
+                case 'right': tx2=previewW-padSide-2; al2='right'; break;
+                default:      tx2=previewW/2; al2='center';
+            }
+            ctx.textAlign=al2;
+            let startY = previewH/2 + offY - totalH/2 + lh/2;
+            nameLines.forEach((line,i)=>ctx.fillText(line, tx2, startY+i*lh));
+            ctx.restore();
+        }
+
+        // Должность: bottom=padTop+(-roleY)*PS, left=max(padSide+roleX*PS,2), right=padSide
+        if(state.role){
+            ctx.save();
+            const offX = state.roleX * PS;
+            const offY = -state.roleY * PS; // инверсия как в DOM
+            let bottomPos = padTop + offY;
+            if(bottomPos < 2) bottomPos = 2;
+            let left3 = Math.max(padSide + offX, 2);
+            let maxH3 = previewH - bottomPos - 4; // как в DOM
+            // Clip-зона: от верха до (previewH - bottomPos)
+            ctx.beginPath();
+            ctx.rect(left3, 0, previewW - padSide - left3, previewH - bottomPos);
+            ctx.clip();
+
+            const fs = state.roleSize;
+            ctx.font=`${fs}px ${fontCSS(state.roleFont)}`;
+            if(state.roleFont==='bold') ctx.font='900 '+ctx.font;
+            ctx.fillStyle=state.roleColor;
+            ctx.textBaseline='bottom';
+            // Текст растёт снизу вверх от bottomPos
+            const zoneW3 = previewW - padSide - left3;
+            let tx3, al3;
+            switch(state.roleAlign){
+                case 'left':  tx3=left3+2; ctx.textAlign='left'; break;
+                case 'right': tx3=left3+zoneW3-2; ctx.textAlign='right'; break;
+                default:      tx3=left3+zoneW3/2; ctx.textAlign='center';
+            }
+            wrapTextCtx(ctx, state.role, tx3, previewH - bottomPos, zoneW3-4, fs*state.roleLH, true);
+            ctx.restore();
+        }
+    }
+
+    function fontCSS(type){
+        switch(type){case 'impact':return "'Impact','Arial Black',sans-serif";case 'bold':return "'Segoe UI',system-ui,sans-serif";default:return "'Segoe UI',system-ui,sans-serif";}
+    }
+
+    function wrapTextCtx(ctx,text,x,y,maxW,lineH,isBottom){
+        const words=text.split(' ');let lines=[],cur='';
+        for(const w of words){const test=cur?cur+' '+w:w;if(ctx.measureText(test).width>maxW&&cur){lines.push(cur);cur=w;}else{cur=test;}}
+        if(cur)lines.push(cur);
+        // Обрезаем строки которые не помещаются по высоте (как overflow:hidden)
+        lines.forEach((line,i)=>{
+            if(isBottom) ctx.fillText(line,x,y-(lines.length-1-i)*lineH);
+            else ctx.fillText(line,x,y+i*lineH);
+        });
+    }
+
+    // --- Линии (воспроизводит DOM: left=max(padSide, min(leftX,...)), top с translateY -50%) ---
+    function drawLines(){
+        const PS = PREVIEW_SCALE;
+        const innerW = previewW - padSide*2;
+        if(state.lineTop.on){
+            const lt=state.lineTop;
+            const lw=innerW*(lt.lenPct/100);
+            const topY=previewH*0.35+lt.y*PS;
+            let leftX=(previewW-lw)/2+lt.x*PS;
+            // Ограничение как в DOM
+            leftX=Math.max(padSide, Math.min(leftX, previewW-padSide-lw));
+            ctx.fillStyle=lt.color;
+            ctx.fillRect(leftX, topY-lt.thick/2, lw, lt.thick);
+        }
+        if(state.lineBot.on){
+            const lb=state.lineBot;
+            const lw=innerW*(lb.lenPct/100);
+            const botY=previewH*0.65+lb.y*PS;
+            let leftX=(previewW-lw)/2+lb.x*PS;
+            leftX=Math.max(padSide, Math.min(leftX, previewW-padSide-lw));
+            ctx.fillStyle=lb.color;
+            ctx.fillRect(leftX, botY-lb.thick/2, lw, lb.thick);
+        }
+    }
+
+    // --- Уголки (треугольники 1.5мм) ---
+    function drawCorners(){
+        const triSize=1.5*PREVIEW_SCALE;
+        ctx.fillStyle='#000';
+        ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(triSize,0);ctx.lineTo(0,triSize);ctx.closePath();ctx.fill();
+        ctx.beginPath();ctx.moveTo(previewW,0);ctx.lineTo(previewW-triSize,0);ctx.lineTo(previewW,triSize);ctx.closePath();ctx.fill();
+        ctx.beginPath();ctx.moveTo(previewW,previewH);ctx.lineTo(previewW-triSize,previewH);ctx.lineTo(previewW,previewH-triSize);ctx.closePath();ctx.fill();
+        ctx.beginPath();ctx.moveTo(0,previewH);ctx.lineTo(triSize,previewH);ctx.lineTo(0,previewH-triSize);ctx.closePath();ctx.fill();
+    }
+
+    await drawLogo();
+    drawLines();
+    drawText();
+    drawCorners();
+
+    canvas.toBlob(blob=>{
+        const url=URL.createObjectURL(blob);
+        const a=document.createElement('a');
+        a.href=url;
+        a.download=`badge_${mmW}x${mmH}_450dpi.png`;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(()=>{document.body.removeChild(a);URL.revokeObjectURL(url);},200);
+    },'image/png');
+});
+
+// ==================== МОБИЛЬНОЕ МЕНЮ ====================
+$('btnMenuToggle').addEventListener('click',()=>{
+    document.querySelector('.panel').classList.toggle('open');
+    $('panelOverlay').classList.toggle('visible');
+});
+$('panelOverlay').addEventListener('click',()=>{
+    document.querySelector('.panel').classList.remove('open');
+    $('panelOverlay').classList.remove('visible');
+});
+
+// ==================== ЛИНИИ: показать/скрыть панель ====================
+$('btnAddLines').addEventListener('click',()=>{
+    const body=$('linesPanelBody');
+    const btn=$('btnAddLines');
+    if(body.style.display==='none'){
+        body.style.display='block';
+        btn.textContent='− Скрыть';
+    } else {
+        body.style.display='none';
+        btn.textContent='+ Добавить';
+    }
+});
+
+// ==================== СБРОС ====================
+$('btnReset').addEventListener('click',()=>{
+    state.org='ООО «Ромашка»';state.nameAuto='Иванов Мария Сергеевна';
+    state.lastName='Иванов';state.firstName='Мария';state.middleName='Сергеевна';
+    state.role='Ведущий специалист отдела кадров';
+
+    $('inpOrg').value=state.org;
+    $('inpNameAuto').value=state.nameAuto;
+    $('inpRole').value=state.role;
+
+    state.nameMode='auto';
+    document.querySelectorAll('[data-name-mode]').forEach(b=>b.classList.remove('active'));
+    document.querySelector('#nameModeTogglePanel [data-name-mode="auto"]').classList.add('active');
+
+    // Слайдеры к дефолту
+    const defs={slOrgSize:20,slNameSize:45,slRoleSize:20,slLogoSize:33,slPadding:'2.5'};
+    for(const[id,val]of Object.entries(defs))$(id).value=val;
+    $('valOrgSize').textContent='20';$('valNameSize').textContent='45';$('valRoleSize').textContent='20';
+    $('valLogoSize').textContent='33';$('valPadding').textContent='2.5';
+
+    const lsLh={slOrgLS:'0.02',slOrgLH:'1.3',slNameLS:'0.02',slNameLH:'1.3',slRoleLS:'0.02',slRoleLH:'1.3'};
+    for(const[id,val]of Object.entries(lsLh))$(id).value=val;
+    $('valOrgLS').textContent='0.02';$('valOrgLH').textContent='1.3';
+    $('valNameLS').textContent='0.02';$('valNameLH').textContent='1.3';
+    $('valRoleLS').textContent='0.02';$('valRoleLH').textContent='1.3';
+
+    // Смещения X/Y → дефолт
+    const xs={slOrgX:'0',slRoleX:'0'};
+    for(const[id,val]of Object.entries(xs))$(id).value=val;
+    $('valOrgX').textContent='0';$('valRoleX').textContent='0';
+    const ys={slOrgY:'3',slNameY:'0',slRoleY:'-3'};
+    for(const[id,val]of Object.entries(ys))$(id).value=val;
+    $('valOrgY').textContent='3';$('valNameY').textContent='0';$('valRoleY').textContent='-3';
+
+    Object.assign(state,{orgSize:20,nameSize:45,roleSize:20,logoSizePct:33,paddingMm:2.5,
+        orgLS:0.02,orgLH:1.3,nameLS:0.02,nameLH:1.3,roleLS:0.02,roleLH:1.3,
+        orgX:0,orgY:3,nameY:0,roleX:0,roleY:-3});
+
+    // Цвета
+    state.orgColor='#000000';state.nameColor='#cc0000';state.roleColor='#000000';
+    $('inpOrgColor').value='#000000';$('inpNameColor').value='#cc0000';$('inpRoleColor').value='#000000';
+
+    // Шрифты → Impact
+    state.orgFont='impact';state.nameFont='impact';state.roleFont='impact';
+    document.querySelectorAll('[data-org-font],[data-name-font],[data-role-font]').forEach(b=>b.classList.remove('active'));
+    ['org','name','role'].forEach(z=>document.querySelector(`[data-${z}-font="impact"]`).classList.add('active'));
+
+    // Выравнивание → центр
+    state.orgAlign='center';state.nameAlign='center';state.roleAlign='center';
+    document.querySelectorAll('[data-org-align],[data-name-align],[data-role-align]').forEach(b=>b.classList.remove('active'));
+    ['org','name','role'].forEach(z=>document.querySelector(`[data-${z}-align="center"]`).classList.add('active'));
+
+    // Лого позиция → left-top
+    state.logoPos='left-top';
+    document.querySelectorAll('[data-logo-pos]').forEach(b=>b.classList.remove('active'));
+    document.querySelector('[data-logo-pos="left-top"]').classList.add('active');
+
+    // Линии → выключены
+    state.lineTop={on:false,lenPct:60,thick:3,x:0,y:0,color:'#000000'};
+    state.lineBot={on:false,lenPct:60,thick:3,x:0,y:0,color:'#000000'};
+    $('btnLineTopOff').classList.add('active');$('btnLineTopOn').classList.remove('active');
+    $('btnLineBotOff').classList.add('active');$('btnLineBotOn').classList.remove('active');
+    $('slLineTopLen').value='60';$('valLineTopLen').textContent='60';
+    $('slLineThick').value='3';$('valLineThick').textContent='3';
+    $('slLineBotLen').value='60';$('valLineBotLen').textContent='60';
+    $('slLineBotThick').value='3';$('valLineBotThick').textContent='3';
+    $('slLineTopX').value='0';$('valLineTopX').textContent='0';
+    $('slLineTopY').value='0';$('valLineTopY').textContent='0';
+    $('slLineBotX').value='0';$('valLineBotX').textContent='0';
+    $('slLineBotY').value='0';$('valLineBotY').textContent='0';
+    $('inpLineTopColor').value='#000000';
+    $('inpLineBotColor').value='#000000';
+
+    rebuildLogoZone();
+    render();
+});
+
+// ==================== СТАРТ: заполняем полями-образцами ====================
+$('inpOrg').value=state.org;
+$('inpNameAuto').value=state.nameAuto;
+$('inpRole').value=state.role;
+
+render();
+</script>
+</body>
+</html>
